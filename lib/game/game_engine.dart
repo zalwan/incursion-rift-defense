@@ -3,6 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import '../audio/sound_engine.dart';
+import '../storage/score_storage.dart';
 import 'game_constants.dart';
 import 'game_models.dart';
 
@@ -11,12 +13,26 @@ import 'game_models.dart';
 /// Uses normalized arena coordinates centered at `(0, 0)` where the outer
 /// incursion rift boundary sits at radius `1.0`.
 class GameEngine extends ChangeNotifier {
-  GameEngine({math.Random? random}) : _rng = random ?? math.Random() {
+  GameEngine({
+    math.Random? random,
+    SoundEngine? sound,
+    ScoreStorage? storage,
+  })  : _rng = random ?? math.Random(),
+        sound = sound ?? SoundEngine(),
+        _storage = storage ?? ScoreStorage() {
+    bestScore = _storage.loadBestScore();
     _initStars();
     _initRiftCracks();
   }
 
   final math.Random _rng;
+  final SoundEngine sound;
+  final ScoreStorage _storage;
+
+  void toggleMute() {
+    sound.toggleMute();
+    notifyListeners();
+  }
 
   // State
   GamePhase phase = GamePhase.menu;
@@ -167,6 +183,7 @@ class GameEngine extends ChangeNotifier {
     _addShockwave(0, 0, GameConstants.coreRadius, 1.05, 0.75,
         GameColors.doomEmerald, 4.5);
     _spawnRadialBurst(0, 0, 26, GameColors.doomEmerald, minSpeed: 0.4, maxSpeed: 1.5);
+    sound.playStart();
     notifyListeners();
   }
 
@@ -196,6 +213,7 @@ class GameEngine extends ChangeNotifier {
     hitstopTimer = 0.055;
     shakeIntensity = 0.042;
     coreFlash = 1.0;
+    sound.playPulseCannon();
 
     _addShockwave(
       0,
@@ -382,6 +400,7 @@ class GameEngine extends ChangeNotifier {
       wave++;
       waveBannerTimer = 2.4;
       score += 250 * wave;
+      sound.playWaveUp();
       _addShockwave(0, 0, GameConstants.coreRadius, 1.15, 0.9,
           GameColors.riftViolet, 5.5);
       _addFloatingText(0, -0.45, 'WAVE $wave', GameColors.iceWhite,
@@ -564,6 +583,7 @@ class GameEngine extends ChangeNotifier {
             _addShockwave(ox, oy, 0.02, 0.18, 0.36, GameColors.doomEmerald, 3.0);
             _addFloatingText(ox, oy, 'CHAIN +$bonus', GameColors.arcaneTeal, scale: 0.95);
             shakeIntensity = math.max(shakeIntensity, 0.014);
+            sound.playChain();
           }
         }
 
@@ -650,6 +670,7 @@ class GameEngine extends ChangeNotifier {
         strokeWidth: 2.2,
         life: 0.22,
       );
+      sound.playPerfectParry();
     } else {
       shakeIntensity = math.max(shakeIntensity, 0.011);
       pulseEnergy = math.min(GameConstants.maxPulseEnergy, pulseEnergy + 7.5);
@@ -659,6 +680,7 @@ class GameEngine extends ChangeNotifier {
           scale: 0.85, life: 0.7);
       _addShockwave(hitX, hitY, 0.02, 0.16, 0.28, GameColors.arcaneTeal, 2.4);
       _spawnRadialBurst(hitX, hitY, 10, threat.color, minSpeed: 0.22, maxSpeed: 0.78);
+      sound.playDeflect();
     }
 
     // Splitter splits if NOT perfectly parried
@@ -700,6 +722,7 @@ class GameEngine extends ChangeNotifier {
     _addShockwave(nx, ny, 0.02, 0.26, 0.5, GameColors.nexusGold, 3.2);
     _spawnRadialBurst(nx, ny, 18, GameColors.nexusGold, minSpeed: 0.25, maxSpeed: 0.95);
     coreFlash = 0.7;
+    sound.playNexus();
   }
 
   void _handleCoreHit(Threat threat) {
@@ -720,12 +743,18 @@ class GameEngine extends ChangeNotifier {
         scale: 1.2, life: 0.95);
 
     if (integrity <= 0) {
-      if (score > bestScore) bestScore = score;
+      if (score > bestScore) {
+        bestScore = score;
+        _storage.saveBestScore(bestScore);
+      }
       phase = GamePhase.gameOver;
+      sound.playGameOver();
       _addShockwave(0, 0, GameConstants.coreRadius, 1.4, 1.2,
           GameColors.crimsonAlert, 8.0);
       _spawnRadialBurst(0, 0, 56, GameColors.doomEmerald, minSpeed: 0.25, maxSpeed: 1.6);
       _spawnRadialBurst(0, 0, 36, GameColors.riftViolet, minSpeed: 0.2, maxSpeed: 1.3);
+    } else {
+      sound.playBreach();
     }
   }
 

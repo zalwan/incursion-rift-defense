@@ -2,6 +2,9 @@
 
 A cinematic multiverse defense arcade game built with **pure Flutter & `CustomPainter`** — zero external game engines or heavy image assets required.
 
+🎮 **Play in Browser (GitHub Pages):** https://zalwan.github.io/incursion-rift-defense/  
+*(Enable **Settings → Pages → Source: GitHub Actions** once in the repository settings to activate auto-deploy.)*
+
 Inspired by converging realities, crackling emerald arcane energy, and high-stakes rift incursions, **INCURSION: Rift Defense** puts you in command of the **World Heart**. Rotate your energy deflector shield, trigger **Perfect Parries** to bounce shards back into incoming waves, catch golden **Nexus Orbs**, and unleash the **Pulse Cannon** when energy hits 100%.
 
 ---
@@ -14,6 +17,11 @@ Inspired by converging realities, crackling emerald arcane energy, and high-stak
   - Outer Incursion Ring with procedural fractal rift cracks & ambient lightning bolts
   - Rotating arcane compass & metallic World Heart rings with diegetic integrity arcs
   - Additive luminous bloom (`BlendMode.plus`) for shockwaves, trails, and particle bursts
+- **Synthesized Audio & Haptics (Zero Assets)**
+  - Built-in Web Audio API synthesizer for deflect pings, parry chimes, chain zaps, Nexus shimmer, Pulse Cannon drop, and wave-up chords
+  - Flutter `HapticFeedback` on mobile devices with an instant mute toggle (`M`)
+- **Persistent High Score**
+  - Best score automatically saved in `localStorage` on Web (with zero-dependency fallback on native platforms)
 - **Responsive Arcade Gameplay**
   - **Deflect & Chain:** Deflected threats fly outward and smash into other incoming threats for bonus chain points
   - **Perfect Parry:** Center or fast-snap deflects trigger hitstop, camera shake, emerald shockwaves, and bonus Pulse Energy
@@ -30,6 +38,7 @@ Inspired by converging realities, crackling emerald arcane energy, and high-stak
 | --- | --- | --- |
 | Rotate Shield | Move cursor or drag anywhere | `←` / `→` or `A` / `D` |
 | Fire Pulse Cannon (100%) | Tap the bottom energy bar | `Space` |
+| Mute / Unmute Audio | Top-right speaker button | `M` |
 | Pause / Resume | Top-right pause button | `P` or `Esc` |
 | Quick Restart (Game Over) | Tap **Deploy Again** | `R` or `Space` |
 

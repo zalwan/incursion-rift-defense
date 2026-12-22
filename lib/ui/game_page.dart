@@ -90,6 +90,10 @@ class _GamePageState extends State<GamePage>
       _engine.startGame();
       return KeyEventResult.handled;
     }
+    if (isDown && key == LogicalKeyboardKey.keyM) {
+      _engine.toggleMute();
+      return KeyEventResult.handled;
+    }
     return KeyEventResult.ignored;
   }
 
@@ -297,6 +301,27 @@ class _HudOverlay extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     IconButton(
+                      tooltip: engine.sound.enabled ? 'Mute (M)' : 'Unmute (M)',
+                      onPressed: engine.toggleMute,
+                      style: IconButton.styleFrom(
+                        backgroundColor: GameColors.obsidian.withValues(alpha: 0.65),
+                        side: BorderSide(
+                          color: GameColors.steelSilver.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      icon: Icon(
+                        engine.sound.enabled
+                            ? Icons.volume_up_rounded
+                            : Icons.volume_off_rounded,
+                        color: engine.sound.enabled
+                            ? GameColors.doomEmerald
+                            : GameColors.steelSilver,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: 'Pause (P)',
                       onPressed: engine.togglePause,
                       style: IconButton.styleFrom(
                         backgroundColor: GameColors.obsidian.withValues(alpha: 0.65),
